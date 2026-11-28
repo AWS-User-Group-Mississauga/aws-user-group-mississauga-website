@@ -2,7 +2,7 @@ name: Validate & Deploy Website
 
 on:
   pull_request:
-    types: [opened, synchronize, closed]
+    types: [opened, synchronize, closed, reopened]
     branches:
       - main
 
@@ -106,7 +106,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: 'npm'
-          cache-dependency-path: infra/package-lock.json
+          cache-dependency-path: website/infra/package-lock.json
       
       - name: 'Install dependencies'
         run: |
