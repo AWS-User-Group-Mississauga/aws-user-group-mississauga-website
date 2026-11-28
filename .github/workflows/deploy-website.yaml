@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: 'npm'
-          cache-dependency-path: infra/package-lock.json
+          cache-dependency-path: website/infra/package-lock.json
       
       - name: 'Install dependencies'
         run: |
@@ -138,7 +138,7 @@ jobs:
         with:
           node-version: '22.x'
           cache: 'npm'
-          cache-dependency-path: infra/package-lock.json
+          cache-dependency-path: website/infra/package-lock.json
       
       - name: 'Install dependencies'
         run: |
