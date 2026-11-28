@@ -49,8 +49,9 @@ new HostingStack(app, `AwsMississaugaHosting${suffix}`, {
 
 // AWS Budgets is a global service; the stack lives in us-east-1 alongside other account-wide billing settings.
 const alertEmail = ctx('alertEmail');
-if (alertEmail) {
-  new BudgetStack(app, `AwsMississaugaBudget${suffix}`, {
+// Not made for PR previews: one budget per account is enough.
+if (alertEmail && !prNumber) {
+  new BudgetStack(app, 'AwsMississaugaBudget', {
     env: { account, region: 'us-east-1' },
     description: 'AWS User Group Mississauga: monthly cost budget and email alerts',
     alertEmail,

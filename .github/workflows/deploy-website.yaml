@@ -12,7 +12,7 @@ on:
     
 defaults:
   run:
-    working-directory: ./infra
+    working-directory: ./website/infra
 
 permissions:
   id-token: write
