@@ -213,6 +213,11 @@ section.tint { background: var(--bg-2); border-block: 1px solid var(--line); }
 .materials span { font: 500 .74rem/1 var(--mono); padding: .45rem .6rem; border-radius: 6px; border: 1px dashed var(--line); color: var(--muted); }
 .materials a { font: 500 .74rem/1 var(--mono); padding: .45rem .6rem; border-radius: 6px; border: 1px solid var(--purple); color: var(--purple-soft); text-decoration: none; }
 .materials a:hover { background: var(--bg-2); }
+.materials button { font: 500 .74rem/1 var(--mono); padding: .45rem .6rem; border-radius: 6px; border: 1px solid var(--purple); background: transparent; color: var(--purple-soft); cursor: pointer; }
+.materials button::before { content: "↓ "; }
+.materials button:hover { background: var(--bg-2); }
+.materials button.soon { border-style: dashed; border-color: var(--line); color: var(--muted); }
+.materials button.soon::before { content: "+ "; }
 @media (max-width: 720px) {
   .event { grid-template-columns: 70px 1fr; }
   .event > .btn { grid-column: 1 / -1; }
@@ -352,13 +357,59 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
 .legal { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
 @media (max-width: 820px) { .foot { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .foot { grid-template-columns: 1fr; } }
+/* Meet the builders: two rows of member cards that drift sideways */
+.marquee { display: grid; gap: 1rem; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.marquee-track { display: flex; gap: 1rem; width: max-content; }
+.builder { flex: none; width: 132px; display: grid; justify-items: center; gap: .55rem; padding: 1rem .75rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); text-align: center; text-decoration: none; color: inherit; }
+.builder .avatar { width: 60px; height: 60px; font-size: 1.1rem; }
+.builder b { font: 600 .9rem/1.2 var(--body); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.builder small { font-size: .74rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+a.builder:hover { border-color: var(--purple); }
+.builder.open { border-style: dashed; background: var(--bg-2); }
+.builders-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; color: var(--muted); font-size: .92rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track { animation: drift var(--drift, 60s) linear infinite; }
+  .marquee-track.rev { animation-direction: reverse; }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+}
+@keyframes drift { to { transform: translateX(calc(-50% - .5rem)); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { -webkit-mask-image: none; mask-image: none; }
+  .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; }
+  .marquee-track [aria-hidden="true"] { display: none; }
+}
+
+/* Event gallery: photos open in a viewer, videos open on YouTube */
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.shot { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, var(--bg-2), var(--surface)); color: var(--fg); text-align: left; text-decoration: none; font: inherit; cursor: pointer; }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.shot:hover img { transform: scale(1.04); }
+.shot:hover { border-color: var(--purple); }
+.shot figcaption { position: absolute; inset: auto 0 0 0; display: grid; gap: .2rem; padding: 2rem .9rem .8rem; background: linear-gradient(transparent, rgba(8, 5, 22, .85)); color: #f1eefb; font-size: .88rem; line-height: 1.35; }
+.shot figcaption .k-label { color: #ffb547; }
+.shot .play { position: absolute; top: 50%; left: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center; background: rgba(8, 5, 22, .7); border: 1px solid rgba(255, 255, 255, .35); }
+.shot .play::before { content: ""; margin-left: 4px; border-left: 16px solid #fff; border-block: 10px solid transparent; }
+.shot.soon { cursor: default; border-style: dashed; }
+.shot.soon .ph { position: absolute; inset: 0; display: grid; place-items: center; font: 500 .72rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding-bottom: 3rem; }
+.gallery-filter { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.gallery-filter button { font: 500 .78rem/1 var(--mono); padding: .55rem .8rem; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.gallery-filter button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: #fff; }
+dialog.lightbox { width: min(1000px, calc(100% - 32px)); padding: 0; border: 0; background: transparent; color: #f1eefb; overflow: visible; }
+dialog.lightbox::backdrop { background: rgba(5, 3, 16, .88); }
+dialog.lightbox img { display: block; width: 100%; max-height: calc(100vh - 120px); object-fit: contain; border-radius: 12px; }
+.lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: .75rem; }
+.lightbox-bar .modal-close { color: #f1eefb; border-color: rgba(255, 255, 255, .3); }
+body:has(dialog.lightbox[open]) { overflow: hidden; }
+@media (max-width: 860px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .gallery { grid-template-columns: 1fr; } }
+
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 
 <header class="site">
   <nav class="wrap nav" aria-label="Main">
     <a class="brand" href="#top">
-      <img src="assets/logo.png" alt="AWS User Group Mississauga logo">
+      <img src="/assets/logo.png" alt="AWS User Group Mississauga logo">
       <span><b>Mississauga</b><small>AWS User Group</small></span>
     </a>
     <ul class="links" id="links">
@@ -713,6 +764,25 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
     </div>
   </section>
 
+  <!-- MEET THE BUILDERS -->
+  <section class="block tint" id="builders">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Our community</span>
+        <h2>Meet the builders</h2>
+        <p class="lede">Real people learning cloud together in Mississauga and the Western GTA.</p>
+      </div>
+    </div>
+    <div class="marquee" id="builders-list" aria-label="Community members">
+      <div class="marquee-track"><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Mississauga</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Brampton</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Oakville</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Toronto</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Milton</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Mississauga</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Burlington</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Etobicoke</small></div></div>
+      <div class="marquee-track rev" style="--drift:70s"><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Etobicoke</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Burlington</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Mississauga</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Milton</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Toronto</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Oakville</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Brampton</small></div><div class="builder"><div class="avatar">?</div><b>Member name</b><small>Mississauga</small></div></div>
+    </div>
+    <div class="wrap builders-foot">
+      <span>Members are shown only with their permission. Ask an organizer to add or remove your card.</span>
+      <a class="btn btn-ghost btn-sm" href="https://www.meetup.com/find/?keywords=AWS%20User%20Group%20Mississauga" target="_blank" rel="noopener">Join the group</a>
+    </div>
+  </section>
+
   <!-- RESOURCES -->
   <section class="block" id="resources">
     <div class="wrap">
@@ -734,10 +804,48 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
       </div>
 
       <h3 class="sub">By meetup</h3>
-      <div class="card lib-row">
-        <div><span class="k-label">Oct 23, 2026 · Amazon Quick</span><h3 style="margin-top:.4rem">Productivity agent session with Sangeeta</h3><div class="materials" style="margin-top:.75rem"><span>Recording</span><span>Slides</span><span>PDF handouts</span><span>One-pagers</span><span>Useful links</span></div></div>
-        <p class="preview-note">Available once the speaker shares them</p>
+      <div class="events" id="by-meetup">
+        <div class="card lib-row">
+          <div><span class="k-label">Oct 23, 2026</span><h3 style="margin-top:.4rem">Amazon Quick: building a productivity agent</h3><div class="materials" style="margin-top:.75rem"><button type="button" class="soon" data-download="Slides · Amazon Quick: building a productivity agent (Oct 23, 2026)">Slides</button><button type="button" class="soon" data-download="PDF handouts · Amazon Quick: building a productivity agent (Oct 23, 2026)">PDF handouts</button><button type="button" class="soon" data-download="Code · Amazon Quick: building a productivity agent (Oct 23, 2026)">Code</button><button type="button" class="soon" data-download="Recording · Amazon Quick: building a productivity agent (Oct 23, 2026)">Recording</button></div></div>
+          <p class="preview-note">Not shared yet: request it and we'll email you</p>
+        </div>
       </div>
+
+      <dialog class="modal" id="download-dialog" aria-labelledby="download-dialog-title">
+        <div class="form-card modal-card">
+          <div class="modal-head">
+            <div><span class="eyebrow">Free download</span><h3 id="download-dialog-title">Get this resource</h3></div>
+            <button type="button" class="modal-close" data-close aria-label="Close">×</button>
+          </div>
+          <form class="modal-form" data-form="download" novalidate>
+          <div class="form-grid">
+            <div class="field full"><label for="dl-resource">Resource</label><input id="dl-resource" name="resource" type="text" readonly></div>
+            <div class="field"><label for="dl-name">Name <span class="req">*</span></label><input id="dl-name" name="name" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="dl-email">Email <span class="req">*</span></label><input id="dl-email" name="email" type="email" autocomplete="email" required></div>
+          </div>
+          <label class="consent"><input id="dl-updates" type="checkbox" name="updates" value="yes"> Also send me updates about upcoming meetups.</label>
+          <label class="consent"><input id="dl-consent" type="checkbox" required> I agree that organizers can see my name, email and what I downloaded.</label>
+          <div class="form-foot"><p class="preview-note">Form preview: not connected yet</p><button class="btn btn-primary" type="submit">Get it</button></div>
+          </form>
+        </div>
+      </dialog>
+
+      <h3 class="sub" id="gallery">Event photos &amp; videos</h3>
+      <div class="gallery-filter" role="group" aria-label="Show">
+        <button type="button" aria-pressed="true" data-kind="all">All</button>
+        <button type="button" aria-pressed="false" data-kind="photo">Photos</button>
+        <button type="button" aria-pressed="false" data-kind="video">Videos</button>
+      </div>
+      <div class="gallery" id="gallery-list">
+        <figure class="shot soon" data-kind="photo"><span class="ph">Photo coming soon</span><figcaption><span class="k-label">Oct 23, 2026</span>Amazon Quick session with Sangeeta</figcaption></figure>
+        <figure class="shot soon" data-kind="photo"><span class="ph">Photo coming soon</span><figcaption><span class="k-label">Oct 23, 2026</span>Networking after the talk</figcaption></figure>
+        <figure class="shot soon" data-kind="video"><span class="ph">Video coming soon</span><figcaption><span class="k-label">Oct 23, 2026</span>Session recording</figcaption></figure>
+      </div>
+
+      <dialog class="lightbox" id="photo-dialog" aria-label="Event photo">
+        <img alt="">
+        <div class="lightbox-bar"><span id="photo-caption"></span><button type="button" class="modal-close" data-close aria-label="Close">×</button></div>
+      </dialog>
 
       <h3 class="sub">Learning links &amp; videos</h3>
       <div class="res">
@@ -853,7 +961,7 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
   <div class="wrap">
     <div class="foot">
       <div>
-        <a class="brand" href="#top"><img src="assets/logo.png" alt=""><span><b>Mississauga</b><small>AWS User Group</small></span></a>
+        <a class="brand" href="#top"><img src="/assets/logo.png" alt=""><span><b>Mississauga</b><small>AWS User Group</small></span></a>
         <p>A community-run AWS User Group serving Mississauga and the Western GTA. Not affiliated with or endorsed by Amazon Web Services.</p>
       </div>
       <div>
@@ -911,13 +1019,54 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
   });
 })();
 
-// Site content: organizers, speakers, events and sponsors come from content.json.
+// Meet the builders: each row is repeated once so the sideways drift loops without a gap
+function loopMarquees() {
+  document.querySelectorAll('.marquee-track').forEach(track => {
+    track.querySelectorAll('[aria-hidden="true"]').forEach(n => n.remove());
+    [...track.children].forEach(n => {
+      const copy = n.cloneNode(true);
+      copy.setAttribute('aria-hidden', 'true');
+      if (copy.tagName === 'A') copy.tabIndex = -1;
+      track.appendChild(copy);
+    });
+  });
+}
+loopMarquees();
+
+// Event gallery: photo viewer and the All / Photos / Videos filter
+(() => {
+  const dialog = document.getElementById('photo-dialog');
+  const img = dialog.querySelector('img');
+  const caption = document.getElementById('photo-caption');
+  document.addEventListener('click', e => {
+    const shot = e.target.closest('[data-photo]');
+    if (!shot) return;
+    img.src = shot.dataset.photo;
+    img.alt = shot.dataset.caption || '';
+    caption.textContent = shot.dataset.caption || '';
+    dialog.showModal();
+  });
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { img.removeAttribute('src'); });
+
+  const buttons = [...document.querySelectorAll('.gallery-filter button')];
+  buttons.forEach(b => b.addEventListener('click', () => {
+    buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('#gallery-list > *').forEach(t => {
+      t.hidden = b.dataset.kind !== 'all' && t.dataset.kind !== b.dataset.kind;
+    });
+  }));
+})();
+
+// Site content: organizers, speakers, builders, events, gallery and sponsors come from content.json.
 // The HTML already on the page stays as a fallback if the file can't be loaded.
 (() => {
   const MEETUP = 'https://www.meetup.com/find/?keywords=AWS%20User%20Group%20Mississauga';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const link = u => /^(https?:\/\/|#)/i.test(u || '') ? u : '';
-  const src = u => /^(https:\/\/|assets\/)/i.test(u || '') ? u : '';
+  // Site files (assets/, media/) load from the site root, so they work at any page address.
+  const src = u => /^https:\/\//i.test(u || '') ? u : /^(assets|media)\//i.test(u || '') ? `/${u}` : '';
   const ext = u => /^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : '';
   const parseDate = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
   const longDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
@@ -932,14 +1081,22 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
   const items = (title, list) => list && list.length ? `<div><h4>${title}</h4><ul>${list.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : '';
   const para = (title, text) => text ? `<div><h4>${title}</h4><p>${esc(text)}</p></div>` : '';
 
+  // Slides, handouts, code and recordings open the download form; it starts the download when there's a file.
+  const DOWNLOADS = [['slides', 'Slides'], ['handouts', 'PDF handouts'], ['code', 'Code'], ['recording', 'Recording']];
+  const resourceName = (label, e) => `${label} · ${e.title} (${e.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })})`;
+  const downloadChips = e => DOWNLOADS.map(([k, label]) => {
+    const file = link((e.materials || {})[k]);
+    return `<button type="button"${file ? '' : ' class="soon"'} data-download="${esc(resourceName(label, e))}" data-file="${esc(file)}">${label}</button>`;
+  }).join('');
+
   function eventCard(e, past) {
     const tags = (e.tags || []).map(t => `<span class="badge">${esc(t)}</span>`).join('');
     const meta = [longDate(e.d), !past && e.time, e.venue, !past && e.speaker].filter(Boolean).map(m => `<span>${esc(m)}</span>`).join('');
     let action, details;
     if (past) {
       const m = e.materials || {};
-      const chips = [['recording', 'Recording'], ['slides', 'Slides'], ['photos', 'Photos'], ['code', 'Code'], ['feedback', 'Feedback']]
-        .map(([k, label]) => link(m[k]) ? `<a href="${esc(m[k])}"${ext(m[k])}>${label}</a>` : `<span>${label}</span>`).join('');
+      const chips = downloadChips(e) + '<a href="#gallery">Photos</a>'
+        + (link(m.feedback) ? `<a href="${esc(m.feedback)}"${ext(m.feedback)}>Feedback</a>` : '<span>Feedback</span>');
       action = '<a class="btn btn-ghost" href="#resources">Recap &amp; resources</a>';
       details = `<details><summary>After-event materials</summary><div class="detail-grid"><div><h4>Materials</h4><div class="materials">${chips}</div></div><div><h4>Status</h4><p>Materials without a link are shared once the speaker gives permission.</p></div></div></details>`;
     } else {
@@ -975,6 +1132,12 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
         ? upcoming.map(e => eventCard(e, false)).join('')
         : '<p class="empty">No meetups scheduled right now. Join us on Meetup to hear about the next one first.</p>';
       document.getElementById('past-list').innerHTML = past.map(e => eventCard(e, true)).join('');
+      const lib = all.filter(e => e.d < today).sort((a, b) => b.d - a.d);
+      if (lib.length) document.getElementById('by-meetup').innerHTML = lib.map(e => {
+        const shared = DOWNLOADS.some(([k]) => link((e.materials || {})[k]));
+        return `<div class="card lib-row"><div><span class="k-label">${esc(e.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))}</span><h3 style="margin-top:.4rem">${esc(e.title)}</h3><div class="materials" style="margin-top:.75rem">${downloadChips(e)}</div></div>`
+          + `<p class="preview-note">${shared ? 'Free: enter your name and email to download' : 'Not shared yet: request it and we\'ll email you'}</p></div>`;
+      }).join('');
       document.getElementById('past-heading').hidden = !past.length;
       document.getElementById('past-heading').textContent = past.length > 1 ? 'Recent meetups' : 'Latest meetup';
       const next = document.getElementById('next-up');
@@ -984,6 +1147,36 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
         next.href = n.id ? `#ev-${n.id}` : '#events';
         next.innerHTML = `<span class="when">${day(n.d)}<small>${mon(n.d)}</small></span><span class="k">Next meetup ${level(n.level)}</span><b>${esc(n.title)}</b>`;
       }
+    },
+    builders(c) {
+      const list = c.builders || [];
+      if (!list.length) return;
+      const card = b => {
+        const first = String(b.name || '').trim().split(/\s+/)[0];
+        const inner = `${avatar(b)}<b>${esc(first)}</b><small>${esc(b.city || '')}</small>`;
+        return link(b.linkedin) ? `<a class="builder" href="${esc(b.linkedin)}"${ext(b.linkedin)}>${inner}</a>` : `<div class="builder">${inner}</div>`;
+      };
+      const half = list.length >= 8 ? Math.ceil(list.length / 2) : list.length;
+      const rows = [list.slice(0, half), list.slice(half)].filter(r => r.length);
+      document.getElementById('builders-list').innerHTML = rows
+        .map((r, i) => `<div class="marquee-track${i ? ' rev' : ''}" style="--drift:${Math.max(30, r.length * 7)}s">${r.map(card).join('')}</div>`).join('');
+      loopMarquees();
+    },
+    gallery(c) {
+      const list = (c.gallery || []).filter(g => src(g.src) || link(g.src));
+      if (!list.length) return;
+      const yt = u => (String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/) || [])[1];
+      const cap = g => `<figcaption>${g.event ? `<span class="k-label">${esc(g.event)}</span>` : ''}${esc(g.caption || '')}</figcaption>`;
+      document.getElementById('gallery-list').innerHTML = list.map(g => {
+        if (g.type === 'video') {
+          const id = yt(g.src);
+          const thumb = src(g.thumb) || (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '');
+          const url = link(g.src);
+          return `<a class="shot" data-kind="video" href="${esc(url)}"${ext(url)} aria-label="Watch: ${esc(g.caption || 'event video')}">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : ''}<span class="play"></span>${cap(g)}</a>`;
+        }
+        const photo = src(g.src);
+        return `<button type="button" class="shot" data-kind="photo" data-photo="${esc(photo)}" data-caption="${esc([g.event, g.caption].filter(Boolean).join(' · '))}"><img src="${esc(src(g.thumb) || photo)}" alt="${esc(g.caption || '')}" loading="lazy">${cap(g)}</button>`;
+      }).join('');
     },
     sponsors(c) {
       const list = c.sponsors || [];
@@ -997,7 +1190,7 @@ footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-blo
     },
   };
 
-  fetch('content.json', { cache: 'no-cache' })
+  fetch('/content.json', { cache: 'no-cache' })
     .then(r => r.ok ? r.json() : Promise.reject(new Error(`content.json: HTTP ${r.status}`)))
     .then(c => Object.entries(sections).forEach(([key, draw]) => {
       try { draw(c); } catch (err) { console.error(`Could not show ${key} from content.json`, err); }
@@ -1031,12 +1224,13 @@ const WEB3FORMS_KEY = '';
   const endpoint = document.querySelector('meta[name="forms-endpoint"]')?.content;
   const web3forms = !endpoint && WEB3FORMS_KEY.trim();
   const live = Boolean(endpoint || web3forms);
-  const subjects = { speaker: 'New speaker application', sponsor: 'New sponsor inquiry', volunteer: 'New volunteer', newsletter: 'New newsletter sign-up' };
+  const subjects = { speaker: 'New speaker application', sponsor: 'New sponsor inquiry', volunteer: 'New volunteer', newsletter: 'New newsletter sign-up', download: 'New resource download' };
   const thanks = {
     speaker: ['Application received', 'Thanks for offering to speak. An organizer will follow up about topics and dates.'],
     sponsor: ['Inquiry received', 'Thank you for supporting the community. An organizer will be in touch.'],
     volunteer: ['Thanks for volunteering', 'An organizer will reach out about next steps.'],
     newsletter: ['Thanks for signing up', 'You\'ll get our next monthly update by email.'],
+    download: ['Thanks!', ''],
   };
   // Checkboxes become lists, radios their chosen value, everything else its text.
   const collect = form => {
@@ -1091,7 +1285,13 @@ const WEB3FORMS_KEY = '';
       const box = document.createElement('div'); box.className = 'confirm'; box.setAttribute('role', 'status'); box.tabIndex = -1;
       box.innerHTML = '<b></b><p></p>' + (preview ? '<p class="preview-note">Preview only: this form isn\'t connected yet, so nothing was sent.</p>' : '');
       box.querySelector('b').textContent = t; box.querySelector('p').textContent = d;
-      form.replaceChildren(box); box.focus();
+      form.dispatchEvent(new CustomEvent('form-done', { detail: { box, preview } }));
+      if (form.dataset.form === 'download') {
+        // keep the fields so the same form works for the next download
+        [...form.children].forEach(c => { if (!c.hidden) { c.hidden = true; c.dataset.restore = ''; } });
+        form.append(box);
+      } else form.replaceChildren(box);
+      box.focus();
     };
     form.addEventListener('submit', async e => {
       e.preventDefault();
@@ -1116,6 +1316,41 @@ const WEB3FORMS_KEY = '';
       }
       err.hidden = false; btn.disabled = false; btn.textContent = label;
     });
+  });
+})();
+
+// Resource downloads: any button with data-download opens the form; data-file is the file to give afterwards.
+(() => {
+  const dialog = document.getElementById('download-dialog');
+  const form = dialog.querySelector('form');
+  const submit = form.querySelector('[type="submit"]');
+  const label = submit.textContent;
+  let file = '';
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-download]');
+    if (!btn || dialog.open) return;
+    file = btn.dataset.file || '';
+    form.querySelector('.confirm')?.remove();
+    form.querySelectorAll('[data-restore]').forEach(c => { c.hidden = false; delete c.dataset.restore; });
+    form.querySelector('.form-error').hidden = true;
+    form.reset();
+    submit.disabled = false; submit.textContent = label;
+    form.elements.resource.value = btn.dataset.download;
+    dialog.showModal();
+    form.elements.name.focus();
+  });
+  form.addEventListener('form-done', ({ detail: { box } }) => {
+    const p = box.querySelector('p');
+    if (file) {
+      p.textContent = 'Your download is ready.';
+      const a = document.createElement('a');
+      a.className = 'btn btn-primary'; a.href = file; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = `Open ${form.elements.resource.value.split(' · ')[0].toLowerCase()}`;
+      a.style.justifySelf = 'start';
+      p.after(a);
+    } else {
+      p.textContent = 'This isn\'t shared yet. We\'ll email it to you as soon as the speaker shares it.';
+    }
   });
 })();
 

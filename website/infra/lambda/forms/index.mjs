@@ -1,4 +1,4 @@
-// Receives the website's four forms (POST /api/submit), saves each submission and emails the organizers.
+// Receives the website's five forms (POST /api/submit), saves each submission and emails the organizers.
 // Runs on Node.js 22 in Lambda, where the AWS SDK v3 is already installed.
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { DynamoDBClient, PutItemCommand } from '@aws-sdk/client-dynamodb';
@@ -47,6 +47,15 @@ export const FORMS = {
       experience: { label: 'Experience', one: ['beginner', 'intermediate', 'advanced'] },
       commitment: { label: 'Commitment', one: ['one-time', 'occasional', 'ongoing'] },
       notes: { label: 'Notes', text: 3000, multiline: true },
+    },
+  },
+  download: {
+    title: 'New resource download',
+    fields: {
+      name: { label: 'Name', text: 120, required: true },
+      email: { label: 'Email', email: true, required: true },
+      resource: { label: 'Resource', text: 300, required: true },
+      updates: { label: 'Wants meetup updates', many: ['yes'] },
     },
   },
   newsletter: {

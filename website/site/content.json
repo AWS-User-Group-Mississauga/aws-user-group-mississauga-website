@@ -1,5 +1,5 @@
 {
-  "_help": "Edit this file to update the website. Keep every quote, comma and bracket. Dates are YYYY-MM-DD. Events move to 'Latest meetup' automatically once their date has passed. See README.md, section 'Updating content'.",
+  "_help": "Edit this file to update the website. Keep every quote, comma and bracket. Dates are YYYY-MM-DD. Events move to 'Latest meetup' automatically once their date has passed. See README.md, section 'Updating content'. Past meetup files (slides, handouts, code, recording) open a short download form first, then the file.",
   "organizers": [
     {
       "name": "Organizer name",
@@ -43,6 +43,8 @@
       "linkedin": ""
     }
   ],
+  "_builders_help": "Meet the builders. Add only members who said yes. Example: {\"name\": \"Priya Shah\", \"city\": \"Mississauga\", \"photo\": \"assets/builders/priya.jpg\", \"linkedin\": \"https://www.linkedin.com/in/...\"}. Only the first name is shown. Leave the list empty to show placeholder cards.",
+  "builders": [],
   "events": [
     {
       "id": "bedrock",
@@ -128,13 +130,16 @@
       "summary": "A session with Sangeeta on putting a productivity agent to work with Amazon Quick.",
       "venue": "Mississauga",
       "materials": {
-        "recording": "",
         "slides": "",
-        "photos": "",
+        "handouts": "",
         "code": "",
+        "recording": "",
+        "photos": "",
         "feedback": ""
       }
     }
   ],
-  "sponsors": []
+  "sponsors": [],
+  "_gallery_help": "Event photos and videos in Resources. Photo: {\"type\": \"photo\", \"src\": \"assets/gallery/oct-23-1.jpg\", \"event\": \"Oct 23, 2026\", \"caption\": \"Sangeeta on Amazon Quick\"}. Video: {\"type\": \"video\", \"src\": \"https://www.youtube.com/watch?v=VIDEO_ID\", \"event\": \"Oct 23, 2026\", \"caption\": \"Session recording\"}. Newest first.",
+  "gallery": []
 }

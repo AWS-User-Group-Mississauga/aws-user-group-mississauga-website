@@ -20,6 +20,8 @@ export interface HostingStackProps extends StackProps {
   hostedZone?: { id: string; name: string };
   /** API Gateway domain from FormsStack. When set, /api/* goes there and the site's forms send for real. */
   formsApiDomain?: string;
+  /** From ContentStack: the S3 bucket holding uploaded pictures, served at /media/*. */
+  mediaBucketName?: string;
   /** if its a test PR stack or prod stack */
   isEphemeral: boolean
 }
@@ -49,6 +51,19 @@ export class HostingStack extends Stack {
       ? acm.Certificate.fromCertificateArn(this, 'SiteCertificate', props.certificateArn)
       : undefined;
 
+    const contentBehaviors: Record<string, cloudfront.BehaviorOptions> = {};
+    if (props.mediaBucketName) {
+      // Uploaded pictures. The bucket's own policy lets CloudFront read media/*.
+      const mediaBucket = s3.Bucket.fromBucketAttributes(this, 'MediaBucket', { bucketName: props.mediaBucketName, region: this.region });
+      contentBehaviors['/media/*'] = {
+        origin: origins.S3BucketOrigin.withOriginAccessControl(mediaBucket),
+        viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
+        responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+        compress: true,
+      };
+    }
+
     const distribution = new cloudfront.Distribution(this, 'SiteDistribution', {
       comment: 'AWS User Group Mississauga website',
       defaultRootObject: 'index.html',
@@ -60,16 +75,18 @@ export class HostingStack extends Stack {
         compress: true,
       },
       // Forms post to /api/submit on the site's own domain, so no cross-site (CORS) setup is needed.
-      additionalBehaviors: props.formsApiDomain ? {
-        '/api/*': {
+      // More specific paths first: CloudFront uses the first pattern that matches.
+      additionalBehaviors: {
+        ...contentBehaviors,
+        ...(props.formsApiDomain ? { '/api/*': {
           origin: new origins.HttpOrigin(props.formsApiDomain),
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
           allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
           originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
           responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
-        },
-      } : undefined,
+        } } : {}),
+      },
       // PR stacks have no certificate, so they must not use the custom domain.
       domainNames: props.domainName && !props.isEphemeral ? [props.domainName] : undefined,
       certificate,
