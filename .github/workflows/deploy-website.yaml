@@ -145,8 +145,11 @@ jobs:
           npm ci
     
       - name: 'Deploy stacks'
+        env:
+          # "user:password" until release. Delete the secret to make the site public.
+          SITE_BASIC_AUTH: ${{ secrets.SITE_BASIC_AUTH }}
         run: |
-          npx cdk deploy --all --require-approval never
+          npx cdk deploy --all --require-approval never -c basicAuth="$SITE_BASIC_AUTH"
     
   
   

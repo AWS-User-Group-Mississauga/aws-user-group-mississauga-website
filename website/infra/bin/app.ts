@@ -46,7 +46,9 @@ new HostingStack(app, `AwsMississaugaHosting${suffix}`, {
   certificateArn: ctx('certificateArn'),
   hostedZone: hostedZoneId && hostedZoneName ? { id: hostedZoneId, name: hostedZoneName } : undefined,
   formsApiDomain: forms?.apiDomain,
-  isEphemeral: prNumber ? true : false
+  isEphemeral: prNumber ? true : false,
+  // Passed at deploy time (-c basicAuth=user:password) from a GitHub secret. Empty = no login.
+  basicAuth: ctx('basicAuth'),
 });
 
 // AWS Budgets is a global service; the stack lives in us-east-1 alongside other account-wide billing settings.
