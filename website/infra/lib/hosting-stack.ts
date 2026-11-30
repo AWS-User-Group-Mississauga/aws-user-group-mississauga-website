@@ -76,7 +76,7 @@ export class HostingStack extends Stack {
             };
           }`),
       });
-      
+    }
 
     const contentBehaviors: Record<string, cloudfront.BehaviorOptions> = {};
     if (props.mediaBucketName) {
