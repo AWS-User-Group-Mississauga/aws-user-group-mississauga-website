@@ -20,8 +20,8 @@ export interface HostingStackProps extends StackProps {
   hostedZone?: { id: string; name: string };
   /** API Gateway domain from FormsStack. When set, /api/* goes there and the site's forms send for real. */
   formsApiDomain?: string;
-  
-  retainData: boolean
+  /** if its a test PR stack or prod stack */
+  isEphemeral: boolean
 }
 
 /** Private S3 bucket served only through CloudFront over HTTPS. */
@@ -39,13 +39,13 @@ export class HostingStack extends Stack {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       encryption: s3.BucketEncryption.S3_MANAGED,
       enforceSSL: true,
-      versioned: props.retainData ? true : false,
-      removalPolicy: props.retainData? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
-      autoDeleteObjects: props.retainData ? false : true,
+      versioned: props.isEphemeral ? false : true,
+      removalPolicy: props.isEphemeral? RemovalPolicy.DESTROY : RemovalPolicy.RETAIN,
+      autoDeleteObjects: props.isEphemeral ? true : false,
       lifecycleRules: [{ noncurrentVersionExpiration: Duration.days(30) }],
     });
-
-    const certificate = props.certificateArn
+    
+    const certificate = (props.certificateArn && !props.isEphemeral)
       ? acm.Certificate.fromCertificateArn(this, 'SiteCertificate', props.certificateArn)
       : undefined;
 
@@ -70,7 +70,8 @@ export class HostingStack extends Stack {
           responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
         },
       } : undefined,
-      domainNames: props.domainName ? [props.domainName] : undefined,
+      // PR stacks have no certificate, so they must not use the custom domain.
+      domainNames: props.domainName && !props.isEphemeral ? [props.domainName] : undefined,
       certificate,
       // Only applies with a custom certificate; the default *.cloudfront.net certificate has a fixed policy.
       minimumProtocolVersion: certificate ? cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021 : undefined,
@@ -97,7 +98,7 @@ export class HostingStack extends Stack {
       memoryLimit: 512,
     });
 
-    if (props.domainName && props.hostedZone) {
+    if (props.domainName && props.hostedZone && !props.isEphemeral) {
       const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', {
         hostedZoneId: props.hostedZone.id,
         zoneName: props.hostedZone.name,

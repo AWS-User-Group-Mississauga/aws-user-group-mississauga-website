@@ -17,7 +17,7 @@ export interface FormsStackProps extends StackProps {
   /** How long submissions are kept in the table before they're deleted automatically. */
   keepDays: number;
   
-  retainData: boolean
+  isEphemeral: boolean
 }
 
 /**
@@ -48,7 +48,7 @@ export class FormsStack extends Stack {
       billing: dynamodb.Billing.onDemand(),
       timeToLiveAttribute: 'expiresAt',
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
-      removalPolicy: props.retainData ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
+      removalPolicy: props.isEphemeral ? RemovalPolicy.DESTROY : RemovalPolicy.RETAIN,
     });
 
     const fn = new lambda.Function(this, 'SubmitFunction', {

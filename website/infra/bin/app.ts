@@ -29,7 +29,7 @@ const forms = formsEmail
       toEmail: formsEmail,
       fromEmail: ctx('formsFromEmail'),
       keepDays: Number(ctx('formsKeepDays') ?? '365'),
-      retainData: prNumber ? false : true
+      isEphemeral: prNumber ? true : false
     })
   : undefined;
 
@@ -39,12 +39,14 @@ const hostedZoneName = ctx('hostedZoneName');
 new HostingStack(app, `AwsMississaugaHosting${suffix}`, {
   env: { account, region },
   description: 'AWS User Group Mississauga website: S3 + CloudFront hosting',
+  // Production cannot be deleted by mistake. PR stacks must stay easy to delete.
+  terminationProtection: !prNumber,
   siteDir: path.join(__dirname, '..', '..', 'site'),
   domainName: ctx('domainName'),
   certificateArn: ctx('certificateArn'),
   hostedZone: hostedZoneId && hostedZoneName ? { id: hostedZoneId, name: hostedZoneName } : undefined,
   formsApiDomain: forms?.apiDomain,
-  retainData: prNumber ? false : true
+  isEphemeral: prNumber ? true : false
 });
 
 // AWS Budgets is a global service; the stack lives in us-east-1 alongside other account-wide billing settings.
@@ -56,6 +58,7 @@ if (alertEmail && !prNumber) {
     description: 'AWS User Group Mississauga: monthly cost budget and email alerts',
     alertEmail,
     monthlyBudgetUsd: Number(ctx('monthlyBudgetUsd') ?? '20'),
+    terminationProtection: true
   });
 }
 
@@ -68,6 +71,7 @@ if (githubRepo && !prNumber) {
     description: 'AWS User Group Mississauga: GitHub Actions deploy role (OIDC, no stored keys)',
     githubRepo,
     existingProviderArn: ctx('githubOidcProviderArn'),
+    terminationProtection: true
   });
 }
 
