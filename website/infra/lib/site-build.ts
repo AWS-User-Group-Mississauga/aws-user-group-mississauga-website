@@ -23,7 +23,7 @@ export function validateContent(siteDir: string): void {
     if (typeof item?.[field] !== 'string' || !item[field].trim()) problems.push(`${where} is missing "${field}".`);
   };
   const isUrl = (v: unknown) => v === undefined || v === '' || (typeof v === 'string' && /^(https?:\/\/|#)/.test(v));
-  const isImage = (v: unknown) => v === undefined || v === '' || (typeof v === 'string' && /^(https:\/\/|assets\/)/.test(v));
+  const isImage = (v: unknown) => v === undefined || v === '' || (typeof v === 'string' && /^(https:\/\/|assets\/|media\/)/.test(v));
 
   needArray('organizers').forEach((o: any, i: number) => {
     needText(o, 'name', `organizers #${i + 1}`);
@@ -77,7 +77,7 @@ export function buildIndexHtml(siteDir: string, options: { formsEndpoint?: strin
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     '<meta name="description" content="AWS User Group Mississauga: free, community-led AWS meetups, labs and AWS Jams across Mississauga and the Western GTA.">',
-    '<link rel="icon" type="image/png" href="assets/logo.png">',
+    '<link rel="icon" type="image/png" href="/assets/logo.png">',
     // The page only sends forms when this is present; without it (e.g. a local preview) they stay in preview mode.
     ...(options.formsEndpoint ? [`<meta name="forms-endpoint" content="${options.formsEndpoint}">`] : []),
     head.trim(),
