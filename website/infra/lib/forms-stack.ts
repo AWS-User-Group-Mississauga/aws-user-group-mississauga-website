@@ -21,7 +21,7 @@ export interface FormsStackProps extends StackProps {
 }
 
 /**
- * One endpoint, POST /api/submit, for all four website forms. Each submission is saved in
+ * One endpoint, POST /api/submit, for all five website forms. Each submission is saved in
  * DynamoDB and emailed to the organizers through SES. CloudFront serves it under the site's
  * own domain (see HostingStack), so the browser never makes a cross-site request.
  */
