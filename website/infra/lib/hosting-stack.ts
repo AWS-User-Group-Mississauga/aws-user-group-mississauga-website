@@ -24,6 +24,8 @@ export interface HostingStackProps extends StackProps {
   mediaBucketName?: string;
   /** if its a test PR stack or prod stack */
   isEphemeral: boolean
+  /** "user:password". When set, the site asks for this login (until release). Never commit the real value. */
+  basicAuth?: string;
 }
 
 /** Private S3 bucket served only through CloudFront over HTTPS. */
@@ -51,6 +53,31 @@ export class HostingStack extends Stack {
       ? acm.Certificate.fromCertificateArn(this, 'SiteCertificate', props.certificateArn)
       : undefined;
 
+    // Login gate until release: a small function checks every request before the cache.
+    let loginGate: cloudfront.Function | undefined;
+    if (props.basicAuth) {
+      if (!props.basicAuth.includes(':')) {
+        throw new Error('basicAuth must look like "user:password".');
+      }
+      const expected = 'Basic ' + Buffer.from(props.basicAuth).toString('base64');
+      loginGate = new cloudfront.Function(this, 'LoginGate', {
+        runtime: cloudfront.FunctionRuntime.JS_2_0,
+        comment: 'Asks for a username and password until the site is released',
+        code: cloudfront.FunctionCode.fromInline(`
+          function handler(event) {
+            var auth = event.request.headers.authorization;
+            if (auth && auth.value === ${JSON.stringify(expected)}) {
+              return event.request;
+            }
+            return {
+              statusCode: 401,
+              statusDescription: 'Unauthorized',
+              headers: { 'www-authenticate': { value: 'Basic realm="AWS MUG"' } },
+            };
+          }`),
+      });
+    }
+
     const contentBehaviors: Record<string, cloudfront.BehaviorOptions> = {};
     if (props.mediaBucketName) {
       // Uploaded pictures. The bucket's own policy lets CloudFront read media/*.
@@ -73,6 +100,9 @@ export class HostingStack extends Stack {
         cachePolicy: cloudfront.CachePolicy.CACHING_OPTIMIZED,
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
         compress: true,
+        functionAssociations: loginGate
+          ? [{ function: loginGate, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }]
+          : undefined,
       },
       // Forms post to /api/submit on the site's own domain, so no cross-site (CORS) setup is needed.
       // More specific paths first: CloudFront uses the first pattern that matches.
