@@ -9,17 +9,17 @@
   },
   "context": {
     "prNumber": "",
-    "alertEmail": "",
+    "alertEmail": "awsmississuagausergroup@gmail.com",
     "formsEmail": "awsmississuagausergroup@gmail.com",
     "formsFromEmail": "",
     "formsKeepDays": "365",
     "monthlyBudgetUsd": "20",
     "githubRepo": "AWS-User-Group-Mississauga@357588263/aws-user-group-mississauga-website@1460700453",
     "githubOidcProviderArn": "",
-    "domainName": "",
-    "certificateArn": "",
-    "hostedZoneId": "",
-    "hostedZoneName": "",
+    "domainName": "awsmississaugausergroup.com",
+    "certificateArn": "arn:aws:acm:us-east-1:840154382316:certificate/384855d8-9531-49d6-b35c-dbdb43ee38a9",
+    "hostedZoneId": "Z0434512DT7FXZI8R76B",
+    "hostedZoneName": "awsmississaugausergroup.com",
     "@aws-cdk/core:defaultCrossStackReferences": "strong"
   }
 }
