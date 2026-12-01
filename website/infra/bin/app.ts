@@ -53,9 +53,10 @@ new HostingStack(app, `AwsMississaugaHosting${suffix}`, {
   // Production cannot be deleted by mistake. PR stacks must stay easy to delete.
   terminationProtection: !prNumber,
   siteDir: path.join(__dirname, '..', '..', 'site'),
-  domainName: ctx('domainName'),
-  certificateArn: ctx('certificateArn'),
-  hostedZone: hostedZoneId && hostedZoneName ? { id: hostedZoneId, name: hostedZoneName } : undefined,
+  // PR previews use only the *.cloudfront.net address. Only production gets the custom domain.
+  domainName: prNumber ? undefined : ctx('domainName'),
+  certificateArn: prNumber ? undefined : ctx('certificateArn'),
+  hostedZone: !prNumber && hostedZoneId && hostedZoneName ? { id: hostedZoneId, name: hostedZoneName } : undefined,
   formsApiDomain: forms?.apiDomain,
   isEphemeral: prNumber ? true : false,
   // Passed at deploy time (-c basicAuth=user:password) from a GitHub secret. Empty = no login.
