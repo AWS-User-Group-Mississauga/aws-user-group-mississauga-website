@@ -118,7 +118,7 @@ export class HostingStack extends Stack {
         } } : {}),
       },
       // PR stacks have no certificate, so they must not use the custom domain.
-      domainNames: props.domainName && !props.isEphemeral ? [props.domainName] : undefined,
+      domainNames: props.domainName && !props.isEphemeral ? [props.domainName, `*.${props.domainName}`] : undefined,
       certificate,
       // Only applies with a custom certificate; the default *.cloudfront.net certificate has a fixed policy.
       minimumProtocolVersion: certificate ? cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021 : undefined,
