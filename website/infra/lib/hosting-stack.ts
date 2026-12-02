@@ -151,8 +151,11 @@ export class HostingStack extends Stack {
         zoneName: props.hostedZone.name,
       });
       const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(distribution));
+
       new route53.ARecord(this, 'SiteAliasA', { zone, recordName: props.domainName, target });
       new route53.AaaaRecord(this, 'SiteAliasAAAA', { zone, recordName: props.domainName, target });
+      new route53.ARecord(this, 'wwwAliasA', { zone, recordName: 'www', target });
+      new route53.AaaaRecord(this, 'wwwAliasAAAA', { zone, recordName: 'www', target });
     }
 
     new CfnOutput(this, 'SiteUrl', {
